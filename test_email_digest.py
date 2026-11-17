@@ -3,6 +3,7 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
+import reminders
 from appointments import build_ics, detect_appointment, merge_store
 from email_digest import build_digest, render_markdown, write_digest
 from email_vetting import JUNK, SAFE, SUSPICIOUS, vet_message
@@ -112,6 +113,23 @@ class AppointmentTests(unittest.TestCase):
                                         now=datetime(2026, 11, 10, 8))
             self.assertIn('Appointments & Reminders (1)', path.read_text(encoding='utf-8'))
             self.assertTrue(path.with_suffix('.ics').exists())
+
+
+class ReminderPlanTests(unittest.TestCase):
+    NOW = datetime(2026, 11, 17, 15, 0)
+
+    def test_timed_appointment_skips_past_alerts(self):
+        appt = {'title': 'Dentist', 'date': '2026-11-18', 'time': '07:30'}
+        plan = reminders.plan_reminders(appt, self.NOW)
+        self.assertEqual([p[0] for p in plan], ['hour-before'])
+        later = reminders.plan_reminders({**appt, 'date': '2026-11-20'}, self.NOW)
+        self.assertEqual([p[0] for p in later], ['day-before', 'hour-before'])
+        self.assertEqual(reminders.plan_reminders({**appt, 'date': '2026-11-17', 'time': '15:30'}, self.NOW), [])
+
+    def test_undated_interview_gets_immediate_popup(self):
+        plan = reminders.plan_reminders({'title': 'Interview invitation', 'date': None}, self.NOW)
+        self.assertEqual(plan[0][0], 'interview-request')
+        self.assertEqual(reminders.plan_reminders({'title': 'Schedule a visit', 'date': None}, self.NOW), [])
 
 
 if __name__ == '__main__':

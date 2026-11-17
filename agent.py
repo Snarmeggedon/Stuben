@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import io
 import os
+import subprocess
 import sys
 
 from desktop_app import launch_app
@@ -74,6 +75,13 @@ def main():
         path, digest = write_digest(result['messages'], output)
         c = digest['counts']
         print(f"Digest written: {path} ({c['safe']} safe, {c['suspicious']} suspicious, {c['junk']} junk)")
+        if output is None and os.name == 'nt':
+            from reminders import schedule_reminders
+            try:
+                for _, fire, message in schedule_reminders(digest['appointments']):
+                    print(f'Reminder set for {fire:%a %b %d %I:%M %p}: {message}')
+            except (OSError, subprocess.CalledProcessError) as exc:
+                print(f'Could not set reminders: {exc}')
         if '--open' in rest and hasattr(os, 'startfile'):
             os.startfile(str(path))
         return 0
