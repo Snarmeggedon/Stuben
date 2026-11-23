@@ -23,3 +23,6 @@ quarantine/
 # Build artifacts
 build/
 dist/
+digests/
+appointments.json
+interview_alert_state.json
