@@ -22,7 +22,7 @@ def main():
 
     command = args[0].lower()
     if command == 'help':
-        print('HELP\nshow desktop app: python agent.py desktop\nscan > python agent.py scan <path>\nquick review: python agent.py r <file>\nemail setup (once): python agent.py gmail-auth\nemail digest: python agent.py email-digest [--query Q] [--limit N] [--output FILE]')
+        print('HELP\nshow desktop app: python agent.py desktop\nscan > python agent.py scan <path>\nquick review: python agent.py r <file>\nemail setup (once): python agent.py gmail-auth\ninterview alert (silent unless a reply arrives): python agent.py interview-alert\nemail digest: python agent.py email-digest [--query Q] [--limit N] [--output FILE]')
         return 0
 
     if command == 'scan':
@@ -84,6 +84,12 @@ def main():
                 print(f'Could not set reminders: {exc}')
         if '--open' in rest and hasattr(os, 'startfile'):
             os.startfile(str(path))
+        return 0
+
+    if command == 'interview-alert':
+        from interview_alert import main as interview_alert
+
+        interview_alert()
         return 0
 
     print('Unknown command. Use: python agent.py desktop')
